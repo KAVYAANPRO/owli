@@ -88,13 +88,13 @@ export function LineChart({ values = [], color = '#ff5500', height = 220, width 
         <line x1="0" y1={height * 0.25} x2={width} y2={height * 0.25} />
         <line x1="0" y1={height * 0.5} x2={width} y2={height * 0.5} />
         <line x1="0" y1={height * 0.75} x2={width} y2={height * 0.75} />
-        <path class="chart-flow-area" d={areaD} fill={`url(#${gradId})`} />
+        <path className="chart-flow-area" d={areaD} fill={`url(#${gradId})`} />
         <path
           className="chart-flow-path"
           d={pathD}
           fill="none"
           stroke={color}
-          strokeWidth="3"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           pathLength="100"

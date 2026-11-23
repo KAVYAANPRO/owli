@@ -12,6 +12,7 @@ export function LandingPage({ onNavigate }) {
           =================================================================== */}
       <section className="hero" id="top">
         <span className="beta">
+          <span className="beta-dot" aria-hidden="true" />
           <TypewriterText text="LIVE HIGH-FREQUENCY OPTIONS ENGINE · BETA ACCESS" delay={0} />
         </span>
 

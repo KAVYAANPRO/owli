@@ -77,21 +77,22 @@
 
 .range-track {
   position: relative;
-  height: 10px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #ff3355 0%, #ffd24d 50%, #00e676 100%);
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff2a4d 0%, #ffbb00 50%, #00f076 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .range-track i {
   position: absolute;
   top: 50%;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid #0a0a0a;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  border: 3px solid #080808;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5), 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
 .range-labels {
