@@ -1,36 +1,41 @@
 .horizontal .app-header {
-  gap: 0;
-  padding: 0 36px;
+  gap: 20px;
+  padding: 0 28px;
+  background: var(--bg-vanta);
 }
 
 .horizontal .app-header > a {
-  width: 200px;
   flex: none;
 }
 
 .horizontal .workspace {
   padding: 0 36px 70px;
+  background: var(--bg-vanta);
 }
 
 .app-nav {
-  justify-content: center;
-  gap: 16px;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 .app-nav a {
-  font-size: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #888888;
+  flex-shrink: 0;
 }
 
 .demo-strip {
-  margin: 12px 0 0;
+  margin: 14px 0 0;
+  color: var(--neon-orange);
 }
 
 .futures-strip {
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  padding: 24px 0 28px;
-  border-bottom: 1px solid #292929;
+  padding: 22px 0 26px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .single-auth {
@@ -43,50 +48,60 @@
 }
 
 .futures-main h1 {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .futures-price {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 500;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-family: 'JetBrains Mono', monospace;
 }
 
-.futures-price span {
-  color: #00aa76;
+.futures-price span:last-child {
+  color: var(--neon-green);
   font-size: 17px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .futures-range {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .range-track {
   position: relative;
-  height: 12px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #ff4d4f, #ffd24d 50%, #22c55e);
+  height: 10px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ff3355 0%, #ffd24d 50%, #00e676 100%);
 }
 
 .range-track i {
   position: absolute;
   top: 50%;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: #fff;
+  background: #ffffff;
+  border: 2px solid #0a0a0a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
 .range-labels {
   display: flex;
   justify-content: space-between;
-  margin-top: 10px;
-  font-size: 16px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #777777;
+  font-variant-numeric: tabular-nums;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .futures-status {
@@ -94,18 +109,18 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  padding-top: 8px;
-  font-size: 14px;
+  padding-top: 6px;
+  font-size: 13px;
 }
 
 .futures-status strong {
-  color: #5ec7e1;
-  font-weight: 400;
+  color: var(--neon-cyan);
+  font-weight: 600;
 }
 
 .futures-status small {
-  color: #aaa;
-  font-size: 14px;
+  color: #666666;
+  font-size: 12px;
 }
 
 .dashboard-controls {
@@ -118,22 +133,26 @@
 }
 
 .dashboard-grid h2 {
-  font-size: 19px;
-  min-height: 24px;
+  font-size: 17px;
+  min-height: 22px;
+  color: var(--neon-cyan);
+  font-weight: 600;
 }
 
 .dashboard-grid .dash-row {
-  min-height: 52px;
-  font-size: 14px;
+  min-height: 50px;
+  font-size: 13px;
 }
 
 .dashboard-grid .dash-row.head {
   position: sticky;
   top: 0;
   z-index: 2;
-  min-height: 48px;
-  font-size: 15px;
-  font-weight: 400;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #111111;
+  border-bottom: 1px solid #1f1f1f;
 }
 
 .dashboard-grid > div:nth-child(-n+2) > .dash-table:first-of-type {

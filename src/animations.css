@@ -1,0 +1,1770 @@
+/* Owli Precision Animation & Navigation System — Clean Matte Vanta Theme (No AI Glow) */
+
+/* ==========================================================================
+   1. Root Motion & View Transitions API
+   ========================================================================== */
+
+/* Modern smooth scrolling with scroll padding for fixed headers */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
+/* View Transitions API */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: 200ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 240ms cubic-bezier(0, 0, 0.2, 1) 30ms both vt-fade-in;
+  }
+
+  @keyframes vt-fade-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes vt-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   2. Native Scroll Progress Indicator (Scroll-Timeline)
+   ========================================================================== */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--neon-orange);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 10000;
+  pointer-events: none;
+  transition: transform 0.08s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    #scroll-progress {
+      animation: grow-scroll-progress auto linear;
+      animation-timeline: scroll();
+      transition: none;
+    }
+
+    @keyframes grow-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   3. Live Market Ticker Marquee Bar
+   ========================================================================== */
+.ticker-wrap {
+  width: 100%;
+  background: var(--bg-vanta);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  height: 36px;
+  font-size: 12px;
+  user-select: none;
+  position: relative;
+  z-index: 15;
+}
+
+.ticker-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0d0d0d;
+  padding: 0 16px;
+  height: 100%;
+  font-weight: 700;
+  color: var(--neon-orange);
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  text-transform: uppercase;
+  border-right: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  z-index: 2;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.ticker-label.open {
+  color: var(--neon-green);
+}
+
+.ticker-label.open .ticker-pulse {
+  background: var(--neon-green);
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.4);
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+.ticker-label.closed {
+  color: #ff3b30;
+}
+
+.ticker-label.closed .ticker-pulse {
+  background: #ff3b30;
+  animation: none;
+  opacity: 0.85;
+}
+
+.ticker-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  flex-shrink: 0;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+
+.ticker-track-container {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.ticker-track {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  white-space: nowrap;
+  animation: ticker-slide 32s linear infinite;
+  will-change: transform;
+}
+
+.ticker-track.paused {
+  animation-play-state: paused !important;
+}
+
+.ticker-track-container:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #cccccc;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticker-item:hover {
+  background: #141414;
+  color: #ffffff;
+}
+
+.ticker-item strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ticker-item span.ticker-val {
+  color: #888888;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.ticker-item .up {
+  color: var(--neon-green) !important;
+  font-weight: 600;
+}
+
+.ticker-item .down {
+  color: var(--neon-red) !important;
+  font-weight: 600;
+}
+
+.ticker-control {
+  background: transparent;
+  border: 0;
+  color: #666666;
+  padding: 0 14px;
+  font-size: 11px;
+  font-weight: 600;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--border-subtle);
+  transition: color 0.15s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ticker-control:hover {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   4. Scroll-Driven Animations & Reveal on Scroll (View-Timeline)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scroll-card-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .landing-section article,
+    .pricing-card,
+    .about-grid > div,
+    .about-grid > p,
+    .final-cta {
+      animation: scroll-card-reveal auto cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 45%;
+    }
+  }
+}
+
+/* Fallback class for IntersectionObserver */
+.js-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   5. Interactive Command Palette (Ctrl+K)
+   ========================================================================== */
+.cmd-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 10001;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 80px 20px 20px;
+  animation: cmd-fade-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cmd-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cmd-palette-modal {
+  width: min(640px, 94vw);
+  max-height: 85vh;
+  background: #0d0d0d;
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: cmd-scale-up 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cmd-scale-up {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.cmd-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #1f1f1f;
+  background: #121212;
+  transition: all 0.15s ease;
+}
+
+.cmd-search-wrap:focus-within {
+  border-bottom-color: var(--neon-orange);
+  background: #161616;
+}
+
+.cmd-search-wrap svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--neon-orange);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.cmd-search-input,
+input.cmd-search-input,
+input.cmd-search-input:focus,
+input.cmd-search-input:focus-visible,
+input.cmd-search-input:active {
+  width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  outline-style: none !important;
+  outline-width: 0 !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-family: inherit !important;
+  padding: 0 !important;
+}
+
+.cmd-search-input::placeholder {
+  color: #666666;
+}
+
+.cmd-esc-badge {
+  background: #1a1a1a;
+  border: 1px solid #282828;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: #888888;
+  letter-spacing: 0.05em;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  transition: all 0.12s ease;
+}
+
+.cmd-esc-badge:hover {
+  background: #252525;
+  color: #ffffff;
+}
+
+.cmd-results-list {
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 8px;
+  margin: 0;
+  list-style: none;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #282828 #0d0d0d;
+}
+
+.cmd-results-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cmd-results-list::-webkit-scrollbar-track {
+  background: #0d0d0d;
+}
+
+.cmd-results-list::-webkit-scrollbar-thumb {
+  background: #282828;
+  border-radius: 3px;
+}
+
+.cmd-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: #666666;
+  font-size: 13px;
+}
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #aaaaaa;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  font-size: 14px;
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+}
+
+.cmd-item.selected,
+.cmd-item:hover {
+  background: #181818;
+  border-color: #262626;
+  color: #ffffff;
+}
+
+.cmd-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cmd-item-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #141414;
+  border: 1px solid #242424;
+  font-size: 13px;
+  color: #777777;
+  flex-shrink: 0;
+  transition: all 0.12s ease;
+}
+
+.cmd-item.selected .cmd-item-icon,
+.cmd-item:hover .cmd-item-icon {
+  color: var(--neon-orange);
+  border-color: rgba(255, 85, 0, 0.4);
+  background: #202020;
+}
+
+.cmd-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cmd-item-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-desc {
+  font-size: 12px;
+  color: #666666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item.selected .cmd-item-desc {
+  color: #999999;
+}
+
+.cmd-item-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #141414;
+  border: 1px solid #242424;
+  color: #777777;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  transition: all 0.12s ease;
+}
+
+.cmd-item.selected .cmd-item-badge,
+.cmd-item:hover .cmd-item-badge {
+  color: var(--neon-orange);
+  border-color: rgba(255, 85, 0, 0.35);
+  background: rgba(255, 85, 0, 0.08);
+}
+
+.cmd-palette-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #0d0d0d;
+  border-top: 1px solid #1a1a1a;
+  font-size: 12px;
+  color: #555555;
+}
+
+.cmd-palette-footer span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cmd-palette-footer kbd {
+  background: #181818;
+  border: 1px solid #262626;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: #888888;
+}
+
+/* Quick Search Trigger Button */
+.cmd-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #111111;
+  border: 1px solid var(--border-card);
+  border-radius: 6px;
+  padding: 7px 13px;
+  color: #888888;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cmd-trigger-btn:hover {
+  background: #161616;
+  border-color: #383838;
+  color: #ffffff;
+}
+
+.cmd-trigger-btn kbd {
+  background: #0a0a0a;
+  border: 1px solid #242424;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: #777777;
+}
+
+/* ==========================================================================
+   6. Micro-Interactions, Card Hover, & Elevation
+   ========================================================================== */
+.feature-grid article,
+.learn-grid article,
+.values article,
+.pricing-card {
+  translate: 0 0;
+  scale: 1;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease;
+  will-change: transform;
+}
+
+.feature-grid article:hover,
+.learn-grid article:hover,
+.values article:hover {
+  transform: translateY(-2px);
+  border-color: #333333;
+}
+
+.pricing-card:hover {
+  transform: translateY(-2px);
+  border-color: #333333;
+}
+
+/* Dashboard Metric Cards & Panels Hover */
+.metric, .panel, .position-card {
+  translate: 0 0;
+  scale: 1;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease;
+}
+
+.metric:hover, .position-card:hover {
+  transform: translateY(-2px);
+  border-color: #2c2c2c;
+}
+
+/* ==========================================================================
+   7. Interactive Chart Tooltip & SVG Crosshair
+   ========================================================================== */
+.chart-container-rel {
+  position: relative;
+  width: 100%;
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #141414;
+  border: 1px solid #2e2e2e;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #ffffff;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.chart-tooltip.visible {
+  opacity: 1;
+}
+
+.chart-crosshair {
+  stroke: rgba(255, 85, 0, 0.5);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.chart-point-glow {
+  fill: var(--neon-orange);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+/* ==========================================================================
+   8. Floating Back to Top Button
+   ========================================================================== */
+.back-to-top-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #141414;
+  border: 1px solid #262626;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 900;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+}
+
+.back-to-top-btn.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.back-to-top-btn:hover {
+  background: #202020;
+  border-color: #404040;
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   9. Modern Toast Notifications
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  top: auto;
+  z-index: 10002;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast,
+.toast-item {
+  pointer-events: auto;
+  background: #141414;
+  border: 1px solid #282828;
+  border-left: 3px solid var(--neon-orange);
+  border-radius: 6px;
+  padding: 10px 16px;
+  color: #eeeeee;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+  animation: toast-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  color: #888888;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.toast-close:hover {
+  color: #ffffff;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast.toast-exit,
+.toast-item.toast-exit {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* ==========================================================================
+   10. Quick Scrip Switcher Bar & Utility Layer (Workspace Header Layer 3)
+   ========================================================================== */
+.scrip-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 28px;
+  background: #0d0d0d;
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  z-index: 10;
+}
+
+.scrip-chips-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.scrip-chips-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.scrip-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-left: 14px;
+  border-left: 1px solid #1f1f1f;
+}
+
+.scrip-bar-actions .cmd-trigger-btn {
+  height: 32px;
+  padding: 5px 12px;
+  font-size: 12px;
+  background: #121212;
+  border-color: #242424;
+}
+
+.scrip-bar-actions .cmd-trigger-btn:hover {
+  background: #181818;
+  border-color: #383838;
+}
+
+.scrip-bar-actions .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+
+.scrip-chip {
+  background: #111111;
+  border: 1px solid var(--border-card);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #aaaaaa;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.scrip-chip:hover {
+  background: #171717;
+  border-color: #333333;
+  color: #ffffff;
+}
+
+.scrip-chip.active {
+  background: #1c1c1c;
+  border-color: #444444;
+  color: #ffffff;
+}
+
+.scrip-chip small {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.scrip-chip small.up {
+  background: rgba(0, 230, 118, 0.12);
+  color: var(--neon-green);
+}
+
+.scrip-chip small.down {
+  background: rgba(255, 51, 85, 0.12);
+  color: var(--neon-red);
+}
+
+/* ==========================================================================
+   11. Mobile Drawer Navigation & Animation
+   ========================================================================== */
+.mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 9998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.mobile-nav-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: -290px;
+  width: 280px;
+  height: 100vh;
+  background: #0f0f0f;
+  border-right: 1px solid var(--border-card);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 10px 0 35px rgba(0, 0, 0, 0.9);
+}
+
+.mobile-drawer.open {
+  transform: translateX(290px);
+}
+
+.mobile-drawer-header {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mobile-drawer-close {
+  background: transparent;
+  border: none;
+  color: #888888;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.mobile-drawer-links {
+  padding: 14px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 6px;
+  color: #aaaaaa;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.mobile-drawer-link.active,
+.mobile-drawer-link:hover {
+  background: #181818;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   12. SVG Line Chart Flow-In & Area Gradient Reveal Animation
+   ========================================================================== */
+.chart-flow-path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: draw-chart-line 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes draw-chart-line {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-flow-area {
+  transform-origin: bottom center;
+  animation: fade-chart-area 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fade-chart-area {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  30% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* ==========================================================================
+   13. Bar Chart Ripple Growth (Vertical Columns)
+   ========================================================================== */
+.bar-col i {
+  transform-origin: bottom center;
+  scale: 1;
+  animation: grow-bar-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--bar-index, 0) * 24ms);
+  will-change: transform, opacity;
+}
+
+@keyframes grow-bar-up {
+  from {
+    transform: scaleY(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   14. Horizontal Bar Stagger (OI Ladder & Gamma Map)
+   ========================================================================== */
+.ladder-row > div:first-child i {
+  transform-origin: right center;
+  scale: 1;
+  animation: grow-bar-horizontal-left 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--row-index, 0) * 22ms);
+}
+
+.ladder-row > div:last-child i {
+  transform-origin: left center;
+  scale: 1;
+  animation: grow-bar-horizontal-right 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--row-index, 0) * 22ms);
+}
+
+.gamma-chart > div i {
+  transform-origin: left center;
+  scale: 1;
+  animation: grow-bar-horizontal-right 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--row-index, 0) * 22ms);
+}
+
+@keyframes grow-bar-horizontal-left {
+  from {
+    transform: scaleX(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes grow-bar-horizontal-right {
+  from {
+    transform: scaleX(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   15. Futures Range Pin Spring Glide-In
+   ========================================================================== */
+.range-track i {
+  animation: slide-pin-in 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes slide-pin-in {
+  from {
+    left: 0% !important;
+    opacity: 0;
+  }
+  to {
+    left: var(--target-pos, 50%) !important;
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   16. Table Rows, Tiles & Cards Staggered Entry
+   ========================================================================== */
+.dash-row:not(.head),
+.table-wrap tbody tr {
+  animation: row-stagger-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--r-idx, 0) * 18ms);
+}
+
+@keyframes row-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.breath-tiles > div {
+  animation: tile-stagger-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--tile-idx, 0) * 30ms);
+}
+
+.position-grid > article {
+  animation: tile-stagger-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--tile-idx, 0) * 40ms);
+}
+
+@keyframes tile-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   17. Responsive Refinements
+   ========================================================================== */
+@media (max-width: 760px) {
+  .scrip-bar {
+    padding: 10px 14px;
+  }
+
+  .cmd-palette-backdrop {
+    padding: 20px 12px;
+  }
+
+  .back-to-top-btn {
+    bottom: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ==========================================================================
+   18. Reduced Motion Overrides (Accessibility WCAG compliant)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .chart-flow-path,
+  .chart-flow-area,
+  .bar-col i,
+  .ladder-row i,
+  .gamma-chart i,
+  .range-track i,
+  .dash-row,
+  .table-wrap tbody tr,
+  .breath-tiles > div,
+  .position-grid > article {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ==========================================================================
+   19. Ultra-Fast Smooth Typewriter Stream (Clean, No Box/Cursor)
+   ========================================================================== */
+.type-node-wrapper {
+  display: inline;
+  position: relative;
+  white-space: inherit;
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+.type-char-visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: inline !important;
+  font-family: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+.type-char-ghost {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  display: inline !important;
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .type-char-ghost {
+    display: none !important;
+  }
+  .type-char-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+/* ==========================================================================
+   20. Elite Landing Page & Hero Terminal System (Hacker Fintech Precision)
+   ========================================================================== */
+
+/* Hero Terminal Container & Corner Markers */
+.hero-terminal-container {
+  position: relative;
+  width: min(1040px, 94vw);
+  margin: 38px auto 28px;
+  animation: hero-terminal-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes hero-terminal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.terminal-crosshair {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: #444444;
+  user-select: none;
+  z-index: 5;
+  pointer-events: none;
+}
+.terminal-crosshair.top-left { top: -10px; left: -10px; }
+.terminal-crosshair.top-right { top: -10px; right: -10px; }
+.terminal-crosshair.bottom-left { bottom: -10px; left: -10px; }
+.terminal-crosshair.bottom-right { bottom: -10px; right: -10px; }
+
+.hero-terminal-frame {
+  background: #090909;
+  border: 1px solid #222222;
+  border-radius: 12px;
+  box-shadow: 0 35px 90px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 85, 0, 0.12);
+  overflow: hidden;
+  text-align: left;
+}
+
+/* Terminal Header */
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 18px;
+  background: #111111;
+  border-bottom: 1px solid #1e1e1e;
+  font-size: 11px;
+}
+
+.terminal-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.terminal-dots .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.terminal-dots .dot.red { background: #3d2323; }
+.terminal-dots .dot.yellow { background: #3d3523; }
+.terminal-dots .dot.green { background: #233d28; }
+
+.terminal-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.terminal-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #777777;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.terminal-tab:hover {
+  color: #ffffff;
+  background: #161616;
+}
+.terminal-tab.active {
+  background: #1b1b1b;
+  border-color: #2f2f2f;
+  color: var(--neon-orange);
+}
+
+.terminal-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #666666;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.terminal-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+.terminal-latency {
+  color: #888888;
+  background: #161616;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid #242424;
+}
+
+/* Terminal Body Grid */
+.terminal-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 22px 24px;
+  background: #0c0c0c;
+}
+
+.terminal-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+
+.terminal-sub {
+  font-size: 10px;
+  color: #666666;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.terminal-ticker {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.terminal-price {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.terminal-badge {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.terminal-badge.up {
+  background: rgba(0, 230, 118, 0.12);
+  color: var(--neon-green);
+}
+.terminal-badge.down {
+  background: rgba(255, 51, 85, 0.12);
+  color: var(--neon-red);
+}
+
+.terminal-chart-box {
+  position: relative;
+  height: 110px;
+  background: #080808;
+  border: 1px solid #1a1a1a;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.chart-grid-lines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 15px 0;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.chart-grid-lines .h-line {
+  border-bottom: 1px dashed #202020;
+  width: 100%;
+}
+
+.terminal-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sparkline-path {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  animation: draw-sparkline 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes draw-sparkline {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-marker {
+  position: absolute;
+  right: 8px;
+  top: 18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--neon-orange);
+  box-shadow: 0 0 6px var(--neon-orange);
+  animation: pulse-dot 1.5s infinite;
+}
+
+.terminal-metrics-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: #111111;
+  border: 1px solid #1f1f1f;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.terminal-metrics-mini small {
+  font-size: 9px;
+  color: #666666;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.terminal-metrics-mini b {
+  font-size: 12px;
+  color: #ffffff;
+}
+.terminal-metrics-mini .color-green { color: var(--neon-green); }
+.terminal-metrics-mini .color-red { color: var(--neon-red); }
+
+/* Right Column Radar Strikes */
+.terminal-radar-head {
+  display: grid;
+  grid-template-columns: 1fr 90px 1fr;
+  gap: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #555555;
+  letter-spacing: 0.08em;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.terminal-strikes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.terminal-strike-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #0f0f0f;
+  border: 1px solid #181818;
+  transition: all 0.15s ease;
+}
+.terminal-strike-row.atm-highlight {
+  background: #161616;
+  border-color: #2e2e2e;
+}
+
+.strike-bar-side {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 18px;
+}
+.strike-bar-side.call { justify-content: flex-end; }
+.strike-bar-side.put { justify-content: flex-start; }
+
+.bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.bar-fill.call-fill {
+  right: 0;
+  background: rgba(255, 51, 85, 0.25);
+  border-right: 2px solid var(--neon-red);
+}
+.bar-fill.put-fill {
+  left: 0;
+  background: rgba(0, 230, 118, 0.25);
+  border-left: 2px solid var(--neon-green);
+}
+
+.bar-val {
+  position: relative;
+  z-index: 2;
+  font-size: 10px;
+  font-weight: 700;
+  color: #cccccc;
+  padding: 0 4px;
+}
+
+.strike-center-tag {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.atm-pill {
+  font-size: 8px;
+  font-weight: 800;
+  background: var(--neon-orange);
+  color: #000;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.terminal-cta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #1a1a1a;
+}
+
+.terminal-cta-tag {
+  font-size: 9px;
+  font-weight: 700;
+  color: #555555;
+  letter-spacing: 0.08em;
+}
+
+.terminal-enter-btn {
+  background: #141414;
+  border: 1px solid #282828;
+  color: var(--neon-orange);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.terminal-enter-btn:hover {
+  background: var(--neon-orange);
+  color: #000000;
+  border-color: var(--neon-orange);
+}
+
+/* Console Footer */
+.terminal-console {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: #080808;
+  border-top: 1px solid #181818;
+  font-size: 10px;
+  color: #666666;
+  font-family: 'JetBrains Mono', monospace;
+}
+.console-prompt {
+  color: var(--neon-orange);
+  font-weight: 800;
+}
+.console-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.05em;
+}
+.console-cursor {
+  color: var(--neon-orange);
+  animation: blink-cursor 1s infinite steps(2);
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Proof & Stats Ribbon */
+.hero-proof-ribbon {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: min(1040px, 94vw);
+  margin: 16px auto 36px;
+}
+
+.proof-item {
+  background: #0b0b0b;
+  border: 1px solid #1e1e1e;
+  border-radius: 8px;
+  padding: 14px 16px;
+  text-align: left;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.proof-item:hover {
+  border-color: #333333;
+  transform: translateY(-2px);
+}
+
+.proof-stat {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  display: block;
+  margin-bottom: 4px;
+}
+.proof-stat em {
+  color: var(--neon-orange);
+  font-style: normal;
+}
+
+.proof-label {
+  font-size: 11px;
+  color: #777777;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Interactive Feature Visualizers */
+.feature-interactive-box {
+  background: #090909;
+  border: 1px solid #1a1a1a;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 16px;
+}
+
+.feature-bars-live {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 65px;
+  padding: 4px 0;
+  border-bottom: 1px solid #1f1f1f;
+}
+
+.feature-bars-live span {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.3s ease, background 0.2s ease;
+}
+.feature-bars-live span:hover {
+  filter: brightness(1.2);
+}
+
+.feature-bars-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #666666;
+  margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.feature-matrix-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.feature-matrix-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  font-size: 10px;
+  text-align: center;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: #0f0f0f;
+  font-family: 'JetBrains Mono', monospace;
+}
+.feature-matrix-row.head {
+  color: #666666;
+  font-weight: 700;
+  background: transparent;
+}
+.feature-matrix-row.atm {
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  color: #ffffff;
+}
+
+.feature-wave-svg {
+  width: 100%;
+  height: 60px;
+}
+
+/* Scroll Reveal Transition */
+.scroll-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 860px) {
+  .terminal-body {
+    grid-template-columns: 1fr;
+  }
+  .hero-proof-ribbon {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .terminal-meta {
+    display: none;
+  }
+}
