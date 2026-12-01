@@ -1,41 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
-
 :root {
-  /* Vanta Black & Ultra-Vibrant High-Frequency Quant Palette (No Fuzzy AI Glow) */
-  --bg-vanta: #040404;
-  --bg-surface: #090909;
-  --bg-card: #0d0d0d;
-  --bg-card-hover: #141414;
-  --bg-input: #101010;
-  
-  --border-subtle: #1a1a1a;
-  --border-card: #202020;
-  --border-hover: #333333;
-  --border-active: #ff5500;
-  
-  /* Electric High-Contrast Accents */
-  --neon-orange: #ff5500;
-  --neon-orange-bright: #ff6a00;
-  --neon-orange-subtle: rgba(255, 85, 0, 0.10);
-  
-  --neon-green: #00f076;
-  --neon-green-bright: #00ff88;
-  --neon-green-subtle: rgba(0, 240, 118, 0.12);
-  
-  --neon-red: #ff2a4d;
-  --neon-red-bright: #ff4060;
-  --neon-red-subtle: rgba(255, 42, 77, 0.12);
-  
-  --neon-cyan: #00e5ff;
-  --neon-cyan-subtle: rgba(0, 229, 255, 0.10);
+  /* Workspace palette — mapped onto the Owli design tokens (design/tokens.css). */
+  --bg-vanta: var(--ow-bg);
+  --bg-surface: var(--ow-bg);
+  --bg-card: var(--ow-bg-secondary);
+  --bg-card-hover: var(--ow-bg-muted);
+  --bg-input: var(--ow-bg-secondary);
+
+  --border-subtle: var(--ow-header-stroke);
+  --border-card: var(--ow-table-stroke);
+  --border-hover: var(--ow-arrow);
+  --border-active: var(--ow-orange);
+
+  --neon-orange: var(--ow-orange);
+  --neon-orange-bright: #ff6a2b;
+  --neon-orange-subtle: var(--ow-orange-8);
+
+  --neon-green: var(--ow-green);
+  --neon-green-bright: #7be0ac;
+  --neon-green-subtle: rgba(96, 211, 148, 0.12);
+
+  --neon-red: var(--ow-red);
+  --neon-red-bright: #f87171;
+  --neon-red-subtle: rgba(239, 68, 68, 0.12);
+
+  --neon-cyan: var(--ow-cyan);
+  --neon-cyan-subtle: rgba(94, 199, 225, 0.10);
 
   --neon-yellow: #ffcc00;
-  
-  --text-main: #ffffff;
-  --text-secondary: #9e9e9e;
-  --text-muted: #555555;
 
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --text-main: var(--ow-text);
+  --text-secondary: var(--ow-text-secondary);
+  --text-muted: var(--ow-arrow);
+
+  /* Name kept for the existing rules; the family is now Roboto. */
+  --font-mono: var(--ow-font-body);
   font-family: var(--font-mono);
   color: var(--text-main);
   background: var(--bg-vanta);
@@ -60,12 +58,6 @@ body {
   margin: 0;
   min-width: 320px;
   background-color: var(--bg-vanta);
-  background-image: 
-    radial-gradient(circle at 50% -20%, rgba(255, 85, 0, 0.07) 0%, transparent 60%),
-    linear-gradient(rgba(255, 255, 255, 0.016) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.016) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
-  background-attachment: fixed;
   color: var(--text-main);
   font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
@@ -156,8 +148,8 @@ input.cmd-search-input:active {
 }
 
 .pill.orange:hover {
-  background: linear-gradient(180deg, #ff771a 0%, #ff5500 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 20px rgba(255, 85, 0, 0.35);
+  background: linear-gradient(180deg, #ff771a 0%, #FF4800 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 20px rgba(255, 72, 0, 0.35);
   transform: translateY(-1px);
 }
 
@@ -170,9 +162,9 @@ input.cmd-search-input:active {
 }
 
 .pill.outline:hover {
-  border-color: rgba(255, 85, 0, 0.6);
-  background: rgba(255, 85, 0, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 85, 0, 0.15), 0 4px 14px rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 72, 0, 0.6);
+  background: rgba(255, 72, 0, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 72, 0, 0.15), 0 4px 14px rgba(0, 0, 0, 0.6);
   transform: translateY(-1px);
 }
 
@@ -234,15 +226,15 @@ input.cmd-search-input:active {
 .beta {
   display: inline-block;
   color: var(--neon-orange);
-  border: 1px solid rgba(255, 85, 0, 0.45);
-  background: rgba(255, 85, 0, 0.08);
+  border: 1px solid rgba(255, 72, 0, 0.45);
+  background: rgba(255, 72, 0, 0.08);
   border-radius: 999px;
   padding: 6px 18px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  box-shadow: inset 0 1px 0 rgba(255, 85, 0, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 72, 0, 0.2);
 }
 
 .hero h1 {
@@ -256,7 +248,7 @@ input.cmd-search-input:active {
 }
 
 .hero h1 em {
-  background: linear-gradient(135deg, #ff7a1a 0%, #ff5500 50%, #ff2a4d 100%);
+  background: linear-gradient(135deg, #ff7a1a 0%, #FF4800 50%, #EF4444 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   font-style: normal;
@@ -859,7 +851,7 @@ input.cmd-search-input:active {
   font-size: 11px;
   color: var(--neon-orange);
   background: var(--neon-orange-subtle);
-  border: 1px solid rgba(255, 85, 0, 0.3);
+  border: 1px solid rgba(255, 72, 0, 0.3);
   border-radius: 20px;
   padding: 5px 12px;
   letter-spacing: 0.05em;
@@ -1041,7 +1033,7 @@ span.down, b.down, small.down {
   font-size: 11px;
   color: var(--neon-orange);
   background: var(--neon-orange-subtle);
-  border: 1px solid rgba(255, 85, 0, 0.3);
+  border: 1px solid rgba(255, 72, 0, 0.3);
   border-radius: 4px;
   padding: 3px 8px;
   font-weight: 600;
@@ -1170,7 +1162,7 @@ span.down, b.down, small.down {
 }
 
 .ladder-row.atm, .atm-row {
-  background: rgba(255, 85, 0, 0.12) !important;
+  background: rgba(255, 72, 0, 0.12) !important;
   border-left: 3px solid var(--neon-orange) !important;
 }
 

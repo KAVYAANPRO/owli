@@ -1,12 +1,14 @@
 import React from 'react';
-import { SYMBOLS, TICKER_DATA } from '../constants.js';
+import { CHIP_SYMBOLS } from '../constants.js';
 
-export function ScripBar({ currentSymbol, onSelectSymbol, onOpenCmd, onSignOut }) {
+export function ScripBar({ currentSymbol, onSelectSymbol, onOpenCmd, onSignOut, tickers = [], user }) {
+  const bySymbol = new Map(tickers.map(t => [t.symbol, t]));
+  const initial = (user?.name || user?.email || 'O').trim()[0].toUpperCase();
   return (
     <div className="scrip-bar" aria-label="Underlying instruments and quick search">
       <div className="scrip-chips-wrap" role="toolbar" aria-label="Select underlying instrument">
-        {SYMBOLS.map(sym => {
-          const item = TICKER_DATA.find(t => t.symbol === sym) || { change: 0.1, up: true };
+        {CHIP_SYMBOLS.map(sym => {
+          const item = bySymbol.get(sym);
           const isActive = currentSymbol === sym;
           return (
             <button
@@ -16,10 +18,12 @@ export function ScripBar({ currentSymbol, onSelectSymbol, onOpenCmd, onSignOut }
               title={`Switch active instrument to ${sym}`}
             >
               {sym}
-              <small className={item.up ? 'up' : 'down'}>
-                {item.up ? '+' : ''}
-                {item.change}%
-              </small>
+              {item && (
+                <small className={item.changePct >= 0 ? 'up' : 'down'}>
+                  {item.changePct >= 0 ? '+' : ''}
+                  {item.changePct.toFixed(2)}%
+                </small>
+              )}
             </button>
           );
         })}
@@ -42,10 +46,10 @@ export function ScripBar({ currentSymbol, onSelectSymbol, onOpenCmd, onSignOut }
         <button
           className="avatar"
           onClick={onSignOut}
-          title="Profile: Demo Trader · Click to sign out"
+          title={`${user?.email || 'Signed in'} · Click to sign out`}
           aria-label="User Profile / Sign out"
         >
-          O
+          {initial}
         </button>
       </div>
     </div>

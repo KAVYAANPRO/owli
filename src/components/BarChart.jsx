@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import { money } from '../constants.js';
 
-export function BarChart({ rows = [], field = 'ceOI', color = 'var(--neon-cyan)' }) {
+export function BarChart({
+  rows = [],
+  field = 'ceOI',
+  color = 'var(--neon-cyan)',
+  negColor = '#ff3b5c',
+  labelKey = 'strike',
+  labelPrefix = 'Strike',
+  format = money,
+  highlight = null,
+}) {
   const [hovered, setHovered] = useState(null);
   if (!rows.length) return null;
   const max = Math.max(...rows.map(r => Math.abs(r[field] || 0)), 1);
@@ -28,31 +37,34 @@ export function BarChart({ rows = [], field = 'ceOI', color = 'var(--neon-cyan)'
             whiteSpace: 'nowrap',
           }}
         >
-          <span style={{ color: '#888888' }}>Strike {money(hovered.strike)}:</span>
-          <strong style={{ color: color }}>{money(hovered.val)}</strong>
+          <span style={{ color: '#888888' }}>{labelPrefix} {typeof hovered.label === 'number' ? money(hovered.label) : hovered.label}:</span>
+          <strong style={{ color: hovered.val < 0 ? negColor : color }}>{format(hovered.val)}</strong>
         </div>
       )}
-      <div className="bar-chart" role="img" aria-label={`${field} distribution by strike`}>
+      <div className="bar-chart" role="img" aria-label={`${field} by ${labelKey}`}>
         {rows.map((r, i) => {
-          const val = Math.abs(r[field] || 0);
-          const pct = Math.max(4, Math.round((val / max) * 100));
+          const raw = r[field] || 0;
+          const pct = Math.max(4, Math.round((Math.abs(raw) / max) * 100));
+          const barColor = raw < 0 ? negColor : color;
+          const label = r[labelKey];
           return (
             <div
-              key={r.strike || i}
-              className="bar-col"
+              key={label ?? i}
+              className={`bar-col ${highlight !== null && label === highlight ? 'highlight' : ''}`}
               style={{ '--bar-index': i }}
-              onMouseEnter={() => setHovered({ strike: r.strike, val })}
+              onMouseEnter={() => setHovered({ label, val: raw })}
               onMouseLeave={() => setHovered(null)}
             >
               <i
                 style={{
                   height: `${pct}%`,
-                  background: `linear-gradient(180deg, ${color} 0%, rgba(255, 85, 0, 0.2) 100%)`,
+                  background: `linear-gradient(180deg, ${barColor} 0%, rgba(255, 72, 0, 0.15) 100%)`,
                   borderRadius: '3px 3px 0 0',
                   boxShadow: '0 0 6px rgba(0, 0, 0, 0.4)',
+                  outline: highlight !== null && label === highlight ? '1px solid #fff' : 'none',
                 }}
               />
-              <span>{money(r.strike)}</span>
+              <span>{typeof label === 'number' ? money(label) : label}</span>
             </div>
           );
         })}

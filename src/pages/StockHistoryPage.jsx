@@ -1,118 +1,95 @@
 import React from 'react';
-import { SYMBOLS, money } from '../constants.js';
+import { SYMBOLS } from '../constants.js';
 import { LineChart } from '../components/LineChart.jsx';
 import { AnimatedNumber } from '../components/AnimatedNumber.jsx';
 import { TypewriterText } from '../components/TypewriterText.jsx';
+import { BUILDUP_TONE, compact, pct, price, toneClass, useApi } from '../lib.js';
 
-export function StockHistoryPage({ market, state, onUpdateState }) {
-  if (!market) return <div className="loading-state">Loading Stock History...</div>;
+const RANGES = ['1W', '1M', '3M', '6M', '1Y'];
 
-  const count = { '1D': 22, '1W': 35, '1M': 60, '3M': 90 }[state.range] || 22;
-  const vals = (market.history || []).slice(-count).map(row => row.close);
-  const latest = vals.at(-1) || market.base;
-  const high = Math.max(...vals, latest);
-  const low = Math.min(...vals, latest);
+export function StockHistoryPage({ state, onUpdateState, refreshKey }) {
+  const range = RANGES.includes(state.range) ? state.range : '3M';
+  const { data, error, loading } = useApi(`/api/stocks/history?symbol=${state.symbol}&range=${range}`, refreshKey);
+
+  const rows = data?.rows || [];
+  const stats = data?.stats;
+  const latest = rows.at(-1);
+  const fmtDate = d => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC' });
 
   return (
     <>
       <div className="filters">
         <label>
-          RANGE
-          <select
-            id="range"
-            value={state.range}
-            onChange={e => onUpdateState({ range: e.target.value })}
-          >
-            {['1D', '1W', '1M', '3M'].map(x => (
-              <option key={x} value={x}>
-                {x}
-              </option>
-            ))}
+          SYMBOL
+          <select value={state.symbol} onChange={e => onUpdateState({ symbol: e.target.value })}>
+            {SYMBOLS.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
-        <span className="filters-note">Showing simulated market data · Instant switch</span>
+        <label>
+          RANGE
+          <select id="range" value={range} onChange={e => onUpdateState({ range: e.target.value })}>
+            {RANGES.map(x => <option key={x} value={x}>{x}</option>)}
+          </select>
+        </label>
+        <span className="filters-note">{data ? `${data.source === 'live' ? 'Live' : 'Simulated'} daily data` : loading ? 'Loading…' : ''}</span>
       </div>
+
+      {error && <div className="auth-error">{error.message}</div>}
 
       <div className="metrics">
         <article className="metric">
-          <span>SYMBOL</span>
-          <strong>{state.symbol}</strong>
-          <small className="up">Selected</small>
+          <span>LATEST CLOSE</span>
+          <strong>{latest ? <AnimatedNumber value={latest.close} format="money" prefix="₹" /> : '—'}</strong>
+          <small className={toneClass(latest?.changePct)}>{latest ? `${pct(latest.changePct)} ${latest.partial ? '(live)' : ''}` : ''}</small>
         </article>
         <article className="metric">
-          <span>LATEST</span>
-          <strong>
-            <AnimatedNumber value={latest} format="money" prefix="₹" />
-          </strong>
-          <small className="up">▲ 1.24%</small>
+          <span>{range} RETURN</span>
+          <strong className={toneClass(stats?.returnPct)}>{stats ? pct(stats.returnPct) : '—'}</strong>
+          <small>Realised vol {stats?.volatilityPct ?? '—'}%</small>
         </article>
         <article className="metric">
           <span>HIGH</span>
-          <strong>
-            <AnimatedNumber value={high} format="money" prefix="₹" />
-          </strong>
-          <small className="up">Selected period</small>
+          <strong>{stats ? <AnimatedNumber value={stats.high} format="money" prefix="₹" /> : '—'}</strong>
+          <small>Selected period</small>
         </article>
         <article className="metric">
           <span>LOW</span>
-          <strong>
-            <AnimatedNumber value={low} format="money" prefix="₹" />
-          </strong>
-          <small className="up">Selected period</small>
+          <strong>{stats ? <AnimatedNumber value={stats.low} format="money" prefix="₹" /> : '—'}</strong>
+          <small>Avg volume {compact(stats?.avgVolume)}</small>
         </article>
       </div>
 
       <section className="panel">
         <div className="panel-head">
-          <h2>
-            <TypewriterText text={`${state.symbol} historical trend`} />
-          </h2>
+          <h2><TypewriterText text={`${state.symbol} historical trend`} /></h2>
+          <span className="tag">{range} · DAILY</span>
         </div>
-        <LineChart values={vals} color="#00e5ff" />
+        <LineChart values={rows.map(r => r.close)} labels={rows.map(r => fmtDate(r.date))} color="#5EC7E1" format={price} />
       </section>
 
       <section className="panel">
         <div className="panel-head">
-          <h2>
-            <TypewriterText text="Historical observations" />
-          </h2>
+          <h2><TypewriterText text="Historical observations" /></h2>
         </div>
         <div className="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>DATE</th>
-                <th>OPEN</th>
-                <th>HIGH</th>
-                <th>LOW</th>
-                <th>CLOSE</th>
-                <th>CHANGE</th>
-              </tr>
+              <tr><th>DATE</th><th>OPEN</th><th>HIGH</th><th>LOW</th><th>CLOSE</th><th>CHANGE</th><th>VOLUME</th><th>FUT OI</th><th>BUILD-UP</th></tr>
             </thead>
             <tbody>
-              {vals
-                .slice(-10)
-                .reverse()
-                .map((v, i) => {
-                  const histItem = market.history?.at(-1 - i);
-                  const dateStr = histItem
-                    ? new Date(histItem.date + 'T00:00:00Z').toLocaleDateString('en-IN')
-                    : 'Recent';
-                  const isUp = i % 2 === 0;
-                  return (
-                    <tr key={i} style={{ '--r-idx': i }}>
-                      <th>{dateStr}</th>
-                      <td>{money(v - 8)}</td>
-                      <td>{money(v + 12)}</td>
-                      <td>{money(v - 16)}</td>
-                      <td>{money(v)}</td>
-                      <td className={isUp ? 'up' : 'down'}>
-                        {isUp ? '+' : '-'}
-                        {(i * 0.2 + 0.5).toFixed(2)}%
-                      </td>
-                    </tr>
-                  );
-                })}
+              {[...rows].reverse().slice(0, 30).map((r, i) => (
+                <tr key={r.date} style={{ '--r-idx': i }}>
+                  <th>{fmtDate(r.date)}{r.partial ? ' •' : ''}</th>
+                  <td>{price(r.open)}</td>
+                  <td>{price(r.high)}</td>
+                  <td>{price(r.low)}</td>
+                  <td>{price(r.close)}</td>
+                  <td className={toneClass(r.changePct)}>{pct(r.changePct)}</td>
+                  <td>{r.volume ? compact(r.volume) : '—'}</td>
+                  <td>{r.futOI === null ? '—' : <>{compact(r.futOI)} <small className={toneClass(r.oiChange)}>{compact(r.oiChange, { sign: true })}</small></>}</td>
+                  <td className={BUILDUP_TONE[r.buildup]}>{r.buildup || '—'}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

@@ -1,109 +1,68 @@
 import React from 'react';
+import { Logo } from './Logo.jsx';
 
-export function PublicHeader({ isLoggedIn, onNavigate, onOpenCmd }) {
+const LINKS = [
+  ['about', 'About Us'],
+  ['features', 'Features'],
+  ['pricing', 'Pricing'],
+  ['learn', 'Learn'],
+];
+
+/**
+ * variant: 'landing' → "Beta Access", 'signin' → "Sign Up", 'register' → "Sign In".
+ * Matches the public site's 76px sticky bar.
+ */
+export function PublicHeader({ isLoggedIn, onNavigate, variant = 'landing' }) {
   const scrollTo = id => {
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    } else {
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    else {
       onNavigate('/landing');
-      setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 80);
     }
   };
 
+  const cta = isLoggedIn
+    ? { label: 'Dashboard', to: '/dashboard' }
+    : variant === 'signin'
+      ? { label: 'Sign Up', to: '/register' }
+      : variant === 'register'
+        ? { label: 'Sign In', to: '/signin' }
+        : { label: 'Beta Access', to: '/signin' };
+
   return (
-    <header className="public-header">
+    <header className="ow-header">
       <a
+        className="ow-header-logo"
         href="/landing"
         onClick={e => {
           e.preventDefault();
           onNavigate('/landing');
         }}
-        className="brand-link"
+        aria-label="Owli home"
       >
-        <div className="brand">
-          Owli<span>.</span>
-        </div>
+        <Logo />
       </a>
 
-      <nav aria-label="Public site navigation">
-        <a
-          href="#about"
-          onClick={e => {
-            e.preventDefault();
-            scrollTo('about');
-          }}
-        >
-          About Us
-        </a>
-        <a
-          href="#features"
-          onClick={e => {
-            e.preventDefault();
-            scrollTo('features');
-          }}
-        >
-          Features
-        </a>
-        <a
-          href="#pricing"
-          onClick={e => {
-            e.preventDefault();
-            scrollTo('pricing');
-          }}
-        >
-          Pricing
-        </a>
-        <a
-          href="#learn"
-          onClick={e => {
-            e.preventDefault();
-            scrollTo('learn');
-          }}
-        >
-          Learn
-        </a>
+      <nav className="ow-nav" aria-label="Public site navigation">
+        {LINKS.map(([id, label]) => (
+          <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); scrollTo(id); }}>
+            {label}
+          </a>
+        ))}
       </nav>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
-        <button
-          className="cmd-trigger-btn"
-          onClick={onOpenCmd}
-          aria-label="Quick Search"
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" strokeWidth="2">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <span>Search</span> <kbd>Ctrl K</kbd>
-        </button>
+      <a
+        className="ow-pill ow-pill-sm ow-header-cta"
+        href={cta.to}
+        onClick={e => {
+          e.preventDefault();
+          onNavigate(cta.to);
+        }}
+      >
+        {cta.label}
+      </a>
 
-        {isLoggedIn ? (
-          <a
-            className="pill orange"
-            href="/dashboard"
-            onClick={e => {
-              e.preventDefault();
-              onNavigate('/dashboard');
-            }}
-          >
-            Dashboard →
-          </a>
-        ) : (
-          <a
-            className="pill orange"
-            href="/signin"
-            onClick={e => {
-              e.preventDefault();
-              onNavigate('/signin');
-            }}
-          >
-            Beta Access
-          </a>
-        )}
-      </div>
     </header>
   );
 }

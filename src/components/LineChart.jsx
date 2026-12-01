@@ -1,16 +1,17 @@
 import React, { useState, useRef, useId } from 'react';
 import { money } from '../constants.js';
 
-export function LineChart({ values = [], color = '#ff5500', height = 220, width = 760 }) {
+export function LineChart({ values = [], labels = [], color = '#FF4800', height = 220, width = 760, prefix = '₹', format = money, markers = [] }) {
   const [tooltip, setTooltip] = useState(null);
   const containerRef = useRef(null);
   const rawGradId = useId();
   const gradId = `grad-${rawGradId.replace(/[^a-zA-Z0-9]/g, '')}`;
 
-  if (!values.length) return null;
+  if (values.length < 2) return null;
 
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  const markerValues = markers.map(m => m.value).filter(v => Number.isFinite(v));
+  const min = Math.min(...values, ...markerValues);
+  const max = Math.max(...values, ...markerValues);
   const span = max - min || 1;
 
   const coords = values.map((v, i) => [
@@ -33,17 +34,13 @@ export function LineChart({ values = [], color = '#ff5500', height = 220, width 
 
     const [ptX, ptY] = coords[idx];
     const val = values[idx];
-    const hour = Math.floor(9 + (idx / values.length) * 6.5);
-    const minM = Math.floor(((idx / values.length) * 6.5 * 60) % 60);
-    const timeStr = `${String(hour).padStart(2, '0')}:${String(minM).padStart(2, '0')}`;
-
     setTooltip({
       x: (ptX / width) * rect.width,
       y: (ptY / height) * rect.height,
       ptX,
       ptY,
-      time: timeStr,
-      price: money(val),
+      time: labels[idx] ?? '',
+      price: format(val),
     });
   };
 
@@ -69,7 +66,7 @@ export function LineChart({ values = [], color = '#ff5500', height = 220, width 
           }}
         >
           <span className="tooltip-time">{tooltip.time}</span>
-          <strong className="tooltip-price">₹{tooltip.price}</strong>
+          <strong className="tooltip-price">{prefix}{tooltip.price}</strong>
         </div>
       )}
       <svg
@@ -77,7 +74,7 @@ export function LineChart({ values = [], color = '#ff5500', height = 220, width 
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
         role="img"
-        aria-label="Illustrative price time series"
+        aria-label="Time series chart"
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
@@ -89,6 +86,15 @@ export function LineChart({ values = [], color = '#ff5500', height = 220, width 
         <line x1="0" y1={height * 0.5} x2={width} y2={height * 0.5} />
         <line x1="0" y1={height * 0.75} x2={width} y2={height * 0.75} />
         <path className="chart-flow-area" d={areaD} fill={`url(#${gradId})`} />
+        {markers.filter(m => Number.isFinite(m.value)).map(m => {
+          const y = height - ((m.value - min) / span) * (height - 30) - 15;
+          return (
+            <g key={m.label}>
+              <line x1="0" y1={y} x2={width} y2={y} stroke={m.color || '#888'} strokeDasharray="6 5" strokeWidth="1.2" style={{ opacity: 0.8 }} />
+              <text x={width - 6} y={y - 5} textAnchor="end" fill={m.color || '#888'} fontSize="12">{m.label}</text>
+            </g>
+          );
+        })}
         <path
           className="chart-flow-path"
           d={pathD}

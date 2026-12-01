@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { ROUTES, ROUTE_ICONS } from '../constants.js';
+import { Logo } from './Logo.jsx';
 
 export function Header({
   isLoggedIn,
@@ -41,9 +42,7 @@ export function Header({
           }}
           className="brand-link"
         >
-          <div className="brand">
-            Owli<span>.</span>
-          </div>
+          <Logo width={64} height={34} />
         </a>
       </div>
 

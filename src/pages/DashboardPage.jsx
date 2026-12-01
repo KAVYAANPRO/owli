@@ -4,80 +4,80 @@ import { AnimatedNumber } from '../components/AnimatedNumber.jsx';
 import { LineChart } from '../components/LineChart.jsx';
 import { BarChart } from '../components/BarChart.jsx';
 import { TypewriterText } from '../components/TypewriterText.jsx';
+import { around, compact, istTime, perLot, price, toneClass } from '../lib.js';
 
-export function DashboardPage({
-  market,
-  state,
-  onUpdateState,
-  onSelectSymbol,
-}) {
-  if (!market) {
-    return <div className="loading-state">Loading market analytics...</div>;
-  }
+function every(series, minutes) {
+  return series.filter((p, i) => p.minute % minutes === 0 || i === series.length - 1);
+}
 
-  const raw = market;
-  const m = state.perLot
-    ? {
-        ...raw,
-        rows: raw.rows.map(r => ({
-          ...r,
-          ceOI: r.ceOI / 50,
-          peOI: r.peOI / 50,
-          ceChange: r.ceChange / 50,
-          peChange: r.peChange / 50,
-        })),
-      }
-    : raw;
+export function DashboardPage({ market, state, onUpdateState, onSelectSymbol }) {
+  if (!market) return <div className="loading-state">Loading market analytics...</div>;
 
-  const ce = m.rows.reduce((a, r) => a + r.ceOI, 0);
-  const pe = m.rows.reduce((a, r) => a + r.peOI, 0);
-  const pcr = ce > 0 ? (pe / ce).toFixed(2) : '1.00';
-  const shown = m.rows.slice(8 - state.strikes, 9 + state.strikes);
-  const chartValues = m.priceSeries?.map(p => p.price) || [];
+  const lot = state.perLot ? market.lotSize : 1;
+  const unit = state.perLot ? ' lots' : '';
+  const scale = n => (n === null || n === undefined ? n : n / lot);
+  const rows = perLot(market.rows, market.lotSize, state.perLot);
+  const shown = around(rows, market.atm, state.strikes);
+  const atmRow = rows.find(r => r.strike === market.atm) || {};
 
-  const change = state.symbol === 'NIFTY' ? 34.6 : Math.round(m.base * 0.0013 * 10) / 10;
-  const low = m.base - Math.max(42, Math.round(m.base * 0.003));
-  const high = m.base + Math.max(42, Math.round(m.base * 0.003));
-  const position = Math.max(5, Math.min(95, ((m.base - low) / (high - low)) * 100));
+  const fut = market.futures;
+  const headline = fut ? fut.price : market.spot;
+  const change = fut ? fut.change : market.quote.change;
+  const changePct = fut ? fut.changePct : market.quote.changePct;
+  const { low, high } = market.quote;
+  const position = high > low ? Math.max(3, Math.min(97, ((market.spot - low) / (high - low)) * 100)) : 50;
+
+  // Intraday OI tape at 15-minute marks, latest first.
+  const tape = every(market.oiSeries, 15);
+  const tapeRows = tape.slice(-15).reverse();
+  const pulse = tape.slice(1).map((p, i) => ({ time: p.time, ce: p.totalCE - tape[i].totalCE, pe: p.totalPE - tape[i].totalPE })).slice(-3).reverse();
+
+  const topChange = [...rows].sort((a, b) => Math.abs(b.ceChange) + Math.abs(b.peChange) - Math.abs(a.ceChange) - Math.abs(a.peChange)).slice(0, 4);
+  const { breath, read, levels, totals, iv, volumeProfile: vp } = market;
+
+  const priceValues = market.priceSeries.map(p => p.price);
+  const priceLabels = market.priceSeries.map(p => p.time);
+  const dayLow = Math.min(...priceValues);
+  const dayHigh = Math.max(...priceValues);
+  const inRange = v => v >= dayLow - (dayHigh - dayLow) * 0.15 && v <= dayHigh + (dayHigh - dayLow) * 0.15;
+  const markers = [
+    { label: `Max pain ${money(market.maxPain.strike)}`, value: market.maxPain.strike, color: '#5EC7E1' },
+    { label: `Gamma flip ${market.gamma.flip ? money(market.gamma.flip) : ''}`, value: market.gamma.flip, color: '#b388ff' },
+  ].filter(m => Number.isFinite(m.value) && inRange(m.value));
 
   return (
     <>
-      <section className="futures-strip" aria-label="Illustrative futures summary">
+      <section className="futures-strip" aria-label="Futures summary">
         <div className="futures-main">
           <h1>
-            <TypewriterText text={`${state.symbol} Futures`} />
+            <TypewriterText text={`${state.symbol} ${fut ? 'Futures' : 'Spot'}`} />
           </h1>
           <div className="futures-price">
             <span>
-              <AnimatedNumber value={m.base} format="money" prefix="₹" />
+              <AnimatedNumber value={headline} format="money" prefix="₹" />
             </span>
-            <span>
-              ↑ +{change.toFixed(1)} ({((change / m.base) * 100).toFixed(2)}%)
+            <span className={toneClass(change)}>
+              {change >= 0 ? '↑ +' : '↓ '}
+              {price(change)} ({changePct >= 0 ? '+' : ''}{changePct.toFixed(2)}%)
             </span>
           </div>
           <div className="futures-range">
             <div className="range-track">
-              <i
-                style={{
-                  '--target-pos': `${position.toFixed(1)}%`,
-                  left: `${position.toFixed(1)}%`,
-                }}
-              />
+              <i style={{ '--target-pos': `${position.toFixed(1)}%`, left: `${position.toFixed(1)}%` }} />
             </div>
             <div className="range-labels">
-              <span>
-                L: <AnimatedNumber value={low} format="money" prefix="₹" />
-              </span>
-              <span>
-                H: <AnimatedNumber value={high} format="money" prefix="₹" />
-              </span>
+              <span>L: <AnimatedNumber value={low} format="money" prefix="₹" /></span>
+              <span>H: <AnimatedNumber value={high} format="money" prefix="₹" /></span>
             </div>
           </div>
         </div>
         <div className="futures-status">
           <span>Last Updated</span>
-          <strong>Demo snapshot</strong>
-          <small>Market Closed · Illustrative data</small>
+          <strong>{istTime(market.asOf)} IST</strong>
+          <small>
+            {market.session?.status} · {market.source === 'live' ? 'Live data' : 'Simulated data'}
+            {fut ? ` · Spot ₹${price(market.spot)} · Basis ${fut.basis >= 0 ? '+' : ''}${price(fut.basis)}` : ''}
+          </small>
         </div>
       </section>
 
@@ -87,109 +87,82 @@ export function DashboardPage({
           <input
             id="symbol-input"
             list="symbols"
-            value={state.symbol}
-            onChange={e => onSelectSymbol(e.target.value)}
+            defaultValue={state.symbol}
+            key={state.symbol}
+            onChange={e => SYMBOLS.includes(e.target.value.toUpperCase()) && onSelectSymbol(e.target.value)}
             placeholder="Search scrip..."
             aria-label="Search scrip"
           />
         </label>
         <datalist id="symbols">
-          {SYMBOLS.map(s => (
-            <option key={s} value={s} />
-          ))}
+          {SYMBOLS.map(s => <option key={s} value={s} />)}
         </datalist>
 
-        <label className="lot-toggle">
-          <input
-            id="per-lot"
-            type="checkbox"
-            checked={state.perLot}
-            onChange={e => onUpdateState({ perLot: e.target.checked })}
-          />{' '}
-          Per Lot
+        <label className="lot-toggle" title={`Lot size ${market.lotSize}`}>
+          <input id="per-lot" type="checkbox" checked={state.perLot} onChange={e => onUpdateState({ perLot: e.target.checked })} />{' '}
+          Per Lot ({market.lotSize})
         </label>
 
         <div className="control-spacer" />
 
         <label>
           <span className="sr-only">Strikes</span>
-          <select
-            id="strikes"
-            value={state.strikes}
-            onChange={e => onUpdateState({ strikes: parseInt(e.target.value, 10) })}
-          >
-            {[4, 6, 8].map(n => (
-              <option key={n} value={n}>
-                {n} Strikes
-              </option>
-            ))}
+          <select id="strikes" value={state.strikes} onChange={e => onUpdateState({ strikes: parseInt(e.target.value, 10) })}>
+            {[4, 6, 8, 10, 15].map(n => <option key={n} value={n}>{n} Strikes</option>)}
           </select>
         </label>
 
         <label>
           <span className="sr-only">Expiry</span>
-          <input
-            id="expiry"
-            type="date"
-            value={state.expiry}
-            onChange={e => onUpdateState({ expiry: e.target.value })}
-          />
+          <select id="expiry" value={market.expiry} onChange={e => onUpdateState({ expiry: e.target.value })}>
+            {market.expiries.map(e => (
+              <option key={e} value={e}>
+                {new Date(`${e}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
 
       <div className="dashboard-grid">
         {/* Column 1: Intraday OI Activity */}
         <div>
-          <h2>
-            <TypewriterText text="Intraday OI Activity" />
-          </h2>
+          <h2><TypewriterText text="Intraday OI Activity" /></h2>
           <div className="dash-table">
             <div className="dash-row head">
               <span>Time</span>
               <span>Call OI</span>
               <span>Put OI</span>
             </div>
-            {[...Array(15)].map((_, i) => {
-              const callOI = (ce / 1e6 + i * 0.07).toFixed(2);
-              const putOI = (pe / 1e6 + i * 0.06).toFixed(2);
-              const hour = String(9 + Math.floor(i / 4)).padStart(2, '0');
-              const minStr = String((i % 4) * 15).padStart(2, '0');
-              return (
-                <div key={i} className="dash-row" style={{ '--r-idx': i }}>
-                  <span>
-                    {hour}:{minStr}
-                  </span>
-                  <span>
-                    <AnimatedNumber value={parseFloat(callOI)} suffix=" M" />
-                  </span>
-                  <span>
-                    <AnimatedNumber value={parseFloat(putOI)} suffix=" M" />
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <h2 className="lower-title">
-            <TypewriterText text="OI Pulse" />
-          </h2>
-          <div className="dash-table">
-            <div className="dash-row head">
-              <span>Time</span>
-              <span>Calls</span>
-              <span>Puts</span>
-            </div>
-            {[1, 2, 3].map((v, i) => (
-              <div key={i} className="dash-row" style={{ '--r-idx': i }}>
-                <span>{11 + i}:00</span>
+            {tapeRows.map((p, i) => (
+              <div key={p.time} className="dash-row" style={{ '--r-idx': i }} title={`PCR ${p.pcr}`}>
+                <span>{p.time}</span>
                 <span>
-                  <AnimatedNumber value={m.rows[i + 7]?.ceChange || 0} format="money" />
+                  {compact(scale(p.totalCE))}
+                  <small className={toneClass(p.ceFromOpen)}> {compact(scale(p.ceFromOpen), { sign: true })}</small>
                 </span>
                 <span>
-                  <AnimatedNumber value={m.rows[i + 7]?.peChange || 0} format="money" />
+                  {compact(scale(p.totalPE))}
+                  <small className={toneClass(p.peFromOpen)}> {compact(scale(p.peFromOpen), { sign: true })}</small>
                 </span>
               </div>
             ))}
+          </div>
+
+          <h2 className="lower-title"><TypewriterText text="OI Pulse" /></h2>
+          <div className="dash-table">
+            <div className="dash-row head">
+              <span>Window</span>
+              <span>Calls</span>
+              <span>Puts</span>
+            </div>
+            {pulse.length ? pulse.map((p, i) => (
+              <div key={p.time} className="dash-row" style={{ '--r-idx': i }}>
+                <span>→ {p.time}</span>
+                <span className={toneClass(p.ce)}>{compact(scale(p.ce), { sign: true })}</span>
+                <span className={toneClass(p.pe)}>{compact(scale(p.pe), { sign: true })}</span>
+              </div>
+            )) : <div className="dash-row"><span>Waiting for the first 15 minutes of data</span></div>}
           </div>
         </div>
 
@@ -197,9 +170,7 @@ export function DashboardPage({
         <div>
           <h2>
             <TypewriterText text="Open Interest Ladder " />
-            <small>
-              PCR: <AnimatedNumber value={parseFloat(pcr)} />
-            </small>
+            <small>PCR: <AnimatedNumber value={totals.pcr ?? 0} format="decimal" /></small>
           </h2>
           <div className="dash-table">
             <div className="dash-row head four">
@@ -209,41 +180,36 @@ export function DashboardPage({
               <span>PCR</span>
             </div>
             {shown.map((r, i) => {
-              const rowPcr = r.ceOI > 0 ? (r.peOI / r.ceOI).toFixed(2) : '1.00';
-              const isUp = r.peChange - r.ceChange > 0;
+              const net = r.peChange - r.ceChange;
+              const label = Math.abs(net) < (r.ceOI + r.peOI) * 0.005 ? 'Flat' : net > 0 ? 'Put' : 'Call';
               return (
                 <div
                   key={r.strike}
-                  className={`dash-row four ${r.strike === m.atm ? 'atm-row' : ''}`}
+                  className={`dash-row four ${r.strike === market.atm ? 'atm-row' : ''}`}
                   style={{ '--r-idx': i }}
+                  title={`Calls ${compact(r.ceChange, { sign: true })}${unit} · Puts ${compact(r.peChange, { sign: true })}${unit}`}
                 >
-                  <span>{((r.ceOI + r.peOI) / 1e6).toFixed(2)} M</span>
+                  <span>{compact(r.ceOI + r.peOI)}</span>
                   <span>{money(r.strike)}</span>
-                  <span className={isUp ? 'up' : 'down'}>{isUp ? 'Put' : 'Call'}</span>
-                  <span>{rowPcr}</span>
+                  <span className={label === 'Put' ? 'up' : label === 'Call' ? 'down' : ''}>{label}</span>
+                  <span>{r.pcr ?? '—'}</span>
                 </div>
               );
             })}
           </div>
 
-          <h2 className="lower-title">
-            <TypewriterText text="Top OI Change" />
-          </h2>
+          <h2 className="lower-title"><TypewriterText text="Top OI Change" /></h2>
           <div className="dash-table">
             <div className="dash-row head">
               <span>Strike</span>
               <span>Calls</span>
               <span>Puts</span>
             </div>
-            {m.rows.slice(6, 10).map((r, i) => (
+            {topChange.map((r, i) => (
               <div key={r.strike} className="dash-row" style={{ '--r-idx': i }}>
                 <span>{money(r.strike)}</span>
-                <span>
-                  <AnimatedNumber value={r.ceChange} format="money" />
-                </span>
-                <span>
-                  <AnimatedNumber value={r.peChange} format="money" />
-                </span>
+                <span className={toneClass(r.ceChange)}>{compact(r.ceChange, { sign: true })}</span>
+                <span className={toneClass(r.peChange)}>{compact(r.peChange, { sign: true })}</span>
               </div>
             ))}
           </div>
@@ -251,125 +217,105 @@ export function DashboardPage({
 
         {/* Column 3: Market Breath */}
         <div>
-          <h2>
-            <TypewriterText text="Market Breath" />
-          </h2>
+          <h2><TypewriterText text="Market Breath" /></h2>
           <div className="breath-panel">
             <div className="breath-title">
-              Market Breath <span>Neutral</span>
+              Market Breath <span>{read.positioning}</span>
             </div>
             <div className="breath-tiles">
               <div style={{ '--tile-idx': 0 }}>
                 <strong>NPW</strong>
-                <b>Flat</b>
+                <b className={breath.npwLabel === 'Put Writing' ? 'up' : breath.npwLabel === 'Call Writing' ? 'down' : ''}>{breath.npwLabel}</b>
+                <small>{compact(scale(breath.npw), { sign: true })}{unit}</small>
               </div>
               <div style={{ '--tile-idx': 1 }}>
                 <strong>Writing Flow</strong>
-                <p>Balanced writing around the current strike</p>
+                <p>{breath.writingFlow}</p>
               </div>
               <div className="full" style={{ '--tile-idx': 2 }}>
                 <strong>OI Walls</strong>
                 <p>
-                  Call wall {money(m.atm + 3 * m.step)} · Put wall {money(m.atm - 2 * m.step)}
+                  Resistance {money(levels.resistance)} · Support {money(levels.support)} · Max pain {money(market.maxPain.strike)}
                 </p>
               </div>
               <div style={{ '--tile-idx': 3 }}>
                 <strong>PCR (T)</strong>
-                <b>
-                  <AnimatedNumber value={parseFloat(pcr)} />
-                </b>
+                <b><AnimatedNumber value={totals.pcr ?? 0} format="decimal" /></b>
               </div>
               <div style={{ '--tile-idx': 4 }}>
                 <strong>CALL OI</strong>
-                <b>
-                  <AnimatedNumber value={parseFloat((ce / 1e6).toFixed(2))} suffix=" M" />
-                </b>
+                <b>{compact(scale(totals.ce))}</b>
               </div>
               <div style={{ '--tile-idx': 5 }}>
                 <strong>PUT OI</strong>
-                <b>
-                  <AnimatedNumber value={parseFloat((pe / 1e6).toFixed(2))} suffix=" M" />
-                </b>
+                <b>{compact(scale(totals.pe))}</b>
               </div>
               <div style={{ '--tile-idx': 6 }}>
                 <strong>ATM IV</strong>
-                <b>
-                  <AnimatedNumber value={m.rows[8]?.iv || 14} suffix="%" />
-                </b>
+                <b>{iv.atm !== null ? <AnimatedNumber value={iv.atm} suffix="%" /> : '—'}</b>
               </div>
               <div style={{ '--tile-idx': 7 }}>
                 <strong>CALL WRITING</strong>
-                <b>
-                  <AnimatedNumber value={m.rows[8]?.ceChange || 0} format="money" />
-                </b>
+                <b className={toneClass(-breath.callWriting)}>{compact(scale(breath.callWriting), { sign: true })}</b>
               </div>
               <div style={{ '--tile-idx': 8 }}>
                 <strong>PUT WRITING</strong>
-                <b>
-                  <AnimatedNumber value={m.rows[8]?.peChange || 0} format="money" />
-                </b>
+                <b className={toneClass(breath.putWriting)}>{compact(scale(breath.putWriting), { sign: true })}</b>
               </div>
             </div>
           </div>
 
           <h2 className="lower-title">
             <TypewriterText text="Volume Profile" />
+            {vp && <small> {vp.state} · POC {money(vp.pointOfControl)}</small>}
           </h2>
-          <BarChart rows={m.rows} field="ceOI" color="#00e5ff" />
+          {vp && <BarChart rows={vp.buckets} field="volume" labelKey="price" labelPrefix="Price" color="#5EC7E1" format={v => (vp.basis === 'volume' ? compact(v) : `${v} min`)} />}
 
-          <h2 className="lower-title">
-            <TypewriterText text="Market Read" />
-          </h2>
+          <h2 className="lower-title"><TypewriterText text="Market Read" /></h2>
           <p className="market-read">
-            Positioning <b>Neutral</b> · Flow <b>Neutral</b>
+            Positioning <b>{read.positioning}</b> · Flow <b>{read.flow}</b> · <b>{read.regime}</b>
           </p>
+          <ul className="read-reasons">
+            {read.reasons.map(r => <li key={r}>{r}</li>)}
+          </ul>
         </div>
       </div>
 
       <div className="dashboard-bottom">
         <section className="panel">
           <div className="panel-head">
-            <h2>
-              <TypewriterText text={`${state.symbol} Price Movement`} />
-            </h2>
-            <span className="tag">1 DAY</span>
+            <h2><TypewriterText text={`${state.symbol} Price Movement`} /></h2>
+            <span className="tag">1 DAY · 1 MIN</span>
           </div>
-          <LineChart values={chartValues} color="#ff5500" />
+          <LineChart values={priceValues} labels={priceLabels} color="#FF4800" markers={markers} format={price} />
         </section>
 
         <section className="panel">
           <div className="panel-head">
-            <h2>
-              <TypewriterText text="At-the-money Snapshot" />
-            </h2>
+            <h2><TypewriterText text="At-the-money Snapshot" /></h2>
           </div>
           <div className="snapshot">
             <div>
               <span>ATM STRIKE</span>
-              <strong>
-                <AnimatedNumber value={m.atm} format="money" prefix="₹" />
-              </strong>
+              <strong><AnimatedNumber value={market.atm} format="money" prefix="₹" /></strong>
+              <small>Straddle ₹{price((market.rows.find(r => r.strike === market.atm)?.ceLtp || 0) + (market.rows.find(r => r.strike === market.atm)?.peLtp || 0))}</small>
             </div>
             <div>
               <span>CALL OI</span>
-              <strong>
-                <AnimatedNumber value={m.rows[8]?.ceOI || 0} format="money" />
-              </strong>
+              <strong>{compact(atmRow.ceOI)}{unit}</strong>
+              <small className={toneClass(atmRow.ceChange)}>{compact(atmRow.ceChange, { sign: true })}</small>
             </div>
             <div>
               <span>PUT OI</span>
-              <strong>
-                <AnimatedNumber value={m.rows[8]?.peOI || 0} format="money" />
-              </strong>
+              <strong>{compact(atmRow.peOI)}{unit}</strong>
+              <small className={toneClass(atmRow.peChange)}>{compact(atmRow.peChange, { sign: true })}</small>
             </div>
             <div>
               <span>NET CHANGE</span>
-              <strong>
-                <AnimatedNumber
-                  value={(m.rows[8]?.peChange || 0) - (m.rows[8]?.ceChange || 0)}
-                  format="money"
-                />
+              <strong className={toneClass((atmRow.peChange || 0) - (atmRow.ceChange || 0))}>
+                {compact((atmRow.peChange || 0) - (atmRow.ceChange || 0), { sign: true })}
               </strong>
+              <small>Puts − calls at ATM</small>
             </div>
           </div>
         </section>

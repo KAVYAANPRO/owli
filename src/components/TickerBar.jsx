@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TICKER_DATA, money } from '../constants.js';
+import { money } from '../constants.js';
 
 export function getMarketStatus(date = new Date()) {
   try {
@@ -49,10 +49,11 @@ export function getMarketStatus(date = new Date()) {
   }
 }
 
-export function TickerBar({ onSelectSymbol }) {
+export function TickerBar({ onSelectSymbol, tickers = [] }) {
   const [paused, setPaused] = useState(false);
   const [status, setStatus] = useState(() => getMarketStatus());
-  const items = [...TICKER_DATA, ...TICKER_DATA];
+  const quotes = tickers.map(t => ({ symbol: t.symbol, price: t.price, change: t.changePct, up: t.changePct >= 0 }));
+  const items = [...quotes, ...quotes];
 
   useEffect(() => {
     const interval = setInterval(() => {

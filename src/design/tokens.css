@@ -1,0 +1,56 @@
+/*
+ * Owli design tokens — extracted from the public owli.pro stylesheet
+ * (Tailwind theme + shadcn variables). Source values noted per token.
+ * Everything visual should read from these variables.
+ */
+:root {
+  /* Brand */
+  --ow-orange: #ff4800;          /* text-logo / bg-logo / --primary hsl(18 100% 50%) */
+  --ow-orange-8: #ff480014;      /* bg-logo-8 */
+  --ow-orange-20: #ff480033;     /* bg-logo-20, border-logo-20 */
+  --ow-orange-press: #ec3013;    /* mobile (/m) auth button */
+  --ow-red-text: #ae1800;        /* mobile (/m) auth accent text */
+
+  /* Surfaces (dark) */
+  --ow-bg: #121212;              /* --background hsl(0 0% 7%) */
+  --ow-bg-secondary: #1a1a1a;    /* --secondary hsl(0 0% 10%) */
+  --ow-bg-muted: #262626;        /* --muted hsl(0 0% 15%) */
+  --ow-bg-footer: #0a0a0a;
+  --ow-nav-bar: #141414cc;       /* bg-nav-bar */
+  --ow-sign-in-card: #1c1c1c80;  /* bg-sign-in */
+  --ow-navy: #192b3f;            /* body background / border-stryk-bg */
+
+  /* Strokes */
+  --ow-header-stroke: #fafafa24; /* border-header-stroke */
+  --ow-table-stroke: #434343;    /* border-table-stroke / --border hsl(0 0% 26%) */
+  --ow-arrow: #73726e;           /* text-arrow-fea / border-arrow-fea */
+
+  /* Text */
+  --ow-text: #fafafa;            /* text-white-soft */
+  --ow-text-secondary: #9ca3af;  /* text-stryk-text-secondary */
+  --ow-text-tertiary: #94a3b8;   /* text-stryk-text-tertiary */
+  --ow-text-dim: #ccc;
+
+  /* Data colours */
+  --ow-green: #60d394;           /* text-stryk-green */
+  --ow-red: #ef4444;             /* text-stryk-red / --destructive */
+  --ow-blue: #0a99ff;            /* bg-stryk-blue */
+  --ow-cyan: #5ec7e1;
+
+  /* Light (mobile auth) */
+  --ow-light-bg: #f3f2f2;
+  --ow-light-ink: #201e1d;
+  --ow-light-ink-2: #444141;
+  --ow-light-placeholder: #7d7979;
+
+  /* Type */
+  --ow-font-display: 'Bebas Neue Pro', 'Bebas Neue', 'Roboto Condensed', sans-serif;
+  --ow-font-body: 'Roboto', sans-serif;
+  --ow-font-auth: 'Archivo', sans-serif;
+  --ow-tracking: 0.02em;         /* tracking-body */
+
+  /* Layout */
+  --ow-content: 1144px;          /* max-w-content */
+  --ow-nav-h: 76px;
+  --ow-radius: 0.5rem;           /* --radius */
+}

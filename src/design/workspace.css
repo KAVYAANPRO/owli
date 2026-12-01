@@ -1,0 +1,14 @@
+/*
+ * Workspace (signed-in) overrides.
+ *
+ * The signed-in dashboard is behind a login on owli.pro, so its layout could not
+ * be measured. What IS verified from the shipped stylesheet is applied here:
+ * colours (#121212 surfaces, #434343 table strokes, #FF4800 accent, #60D394 / #EF4444
+ * up/down, #5EC7E1 / #0A99FF blues), the Roboto family and the 0.02em tracking.
+ * Replace this file with the original workspace design system when available.
+ */
+body { letter-spacing: var(--ow-tracking); background: var(--ow-bg); }
+.workspace, .app-shell { font-family: var(--ow-font-body); }
+table, .dash-table, .metric strong, .futures-price { font-variant-numeric: tabular-nums; }
+.up { color: var(--ow-green); }
+.down { color: var(--ow-red); }

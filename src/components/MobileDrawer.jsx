@@ -1,5 +1,6 @@
 import React from 'react';
 import { ROUTES, ROUTE_ICONS } from '../constants.js';
+import { Logo } from './Logo.jsx';
 
 export function MobileDrawer({
   isOpen,
@@ -23,9 +24,7 @@ export function MobileDrawer({
         aria-label="Navigation Menu"
       >
         <div className="mobile-drawer-header">
-          <div className="brand">
-            Owli<span>.</span>
-          </div>
+          <Logo width={64} height={34} />
           <button
             className="mobile-drawer-close"
             onClick={onClose}

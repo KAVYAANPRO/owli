@@ -18,6 +18,10 @@ export function Shell({
   onDismissToast,
   showTitle = true,
   title = '',
+  tickers = [],
+  dataLabel = '',
+  isLive = false,
+  user = null,
   children,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -25,9 +29,12 @@ export function Shell({
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  const isPublicRoute = ['/', '/landing', '/signin', '/register', '/forgot-password'].includes(
-    currentRoute
-  );
+  const isPublicRoute = [
+    '/', '/landing', '/signin', '/register', '/forgot-password', '/reset-password', '/m/signin', '/m/register',
+  ].includes(currentRoute);
+  const isLight = currentRoute.startsWith('/m/');
+  const isLanding = currentRoute === '/' || currentRoute === '/landing';
+  const headerVariant = currentRoute === '/signin' ? 'signin' : currentRoute === '/register' ? 'register' : 'landing';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -57,19 +64,11 @@ export function Shell({
   if (isPublicRoute) {
     return (
       <>
-        <div
-          id="scroll-progress"
-          aria-hidden="true"
-          style={{ transform: `scaleX(${scrollProgress})` }}
-        />
+        {!isLight && (
+          <PublicHeader isLoggedIn={isLoggedIn} onNavigate={onNavigate} variant={headerVariant} />
+        )}
 
-        <PublicHeader
-          isLoggedIn={isLoggedIn}
-          onNavigate={onNavigate}
-          onOpenCmd={() => setCmdOpen(true)}
-        />
-
-        {children}
+        {isLanding || isLight ? children : <div className="ow-auth-dark">{children}</div>}
 
         <CommandPalette
           isOpen={cmdOpen}
@@ -79,18 +78,6 @@ export function Shell({
         />
 
         <ToastContainer toasts={toasts} onDismiss={onDismissToast} />
-
-        {showBackToTop && (
-          <button
-            id="back-to-top"
-            className="back-to-top-btn visible"
-            title="Back to top"
-            aria-label="Back to top"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          >
-            ↑
-          </button>
-        )}
       </>
     );
   }
@@ -103,7 +90,7 @@ export function Shell({
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
 
-      <TickerBar onSelectSymbol={onSelectSymbol} />
+      <TickerBar onSelectSymbol={onSelectSymbol} tickers={tickers} />
 
       <div className="app-shell horizontal">
         <Header
@@ -118,6 +105,8 @@ export function Shell({
           onSelectSymbol={onSelectSymbol}
           onOpenCmd={() => setCmdOpen(true)}
           onSignOut={onSignOut}
+          tickers={tickers}
+          user={user}
         />
 
         <main className="workspace">
@@ -126,10 +115,10 @@ export function Shell({
               <div>
                 <h1>{title}</h1>
               </div>
-              <span className="data-label">Illustrative data · Not live</span>
+              {dataLabel && <span className={`data-label ${isLive ? 'live' : ''}`}>{dataLabel}</span>}
             </div>
           ) : (
-            <div className="demo-strip">DEMO DATA · NOT LIVE MARKET INFORMATION</div>
+            !isLive && dataLabel && <div className="demo-strip">SIMULATED MARKET DATA · NOT LIVE EXCHANGE PRICES</div>
           )}
           {children}
         </main>
